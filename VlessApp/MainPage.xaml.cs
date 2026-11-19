@@ -2678,6 +2678,8 @@ namespace VlessApp
             add("host", p.Host);
             add("alpn", p.Alpn);
             add("mode", p.Mode);
+            if (!string.IsNullOrEmpty(p.Fingerprint)) add("fp", p.Fingerprint);
+            if (p.Mtu > 0 && p.Mtu != 1400) add("mtu", p.Mtu.ToString());
 
             if (p.IsTrojan)
                 return $"trojan://{Uri.EscapeDataString(p.Password ?? "")}@{p.Address}:{p.Port}?{string.Join("&", q)}"

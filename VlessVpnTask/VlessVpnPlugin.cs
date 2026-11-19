@@ -26,6 +26,8 @@ namespace VlessVpnTask
         public string Host { get; set; }
         public string Flow { get; set; }
         public string Alpn { get; set; }
+        public string Fingerprint { get; set; } = "";
+        public int Mtu { get; set; } = 1400;
 
         // Второе звено цепочки Amnezia. Address/Port выше — это реле, которое
         // умеет доводить только до этого узла. Пока используется для разовой
@@ -68,6 +70,8 @@ namespace VlessVpnTask
                 Host = S("v_Host"),
                 Flow = S("v_Flow"),
                 Alpn = S("v_Alpn"),
+                Fingerprint = S("v_Fingerprint") ?? "",
+                Mtu = I("v_Mtu", 1400),
                 XhttpMode = S("v_XhttpMode") ?? "stream-one",
                 Method = S("v_SsMethod") ?? "",
                 Password = S("v_SsPassword") ?? "",
@@ -121,6 +125,8 @@ namespace VlessVpnTask
                 Type = Type,
                 Security = Security,
                 Alpn = Alpn,
+                Fingerprint = Fingerprint,
+                Mtu = Mtu,
                 Path = Path,
                 Host = Host,
                 XhttpMode = XhttpMode
@@ -865,11 +871,12 @@ namespace VlessVpnTask
                 }
 
                 ThrowIfConnectCancelled(ct);
+                uint mtu = _config.Mtu > 0 ? (uint)_config.Mtu : 1400;
                 _channel.StartWithMainTransport(
                     ipv4List, ipv6List, null, routes, dnsAssignment,
-                    1400, 1400, true, _dummyTransport);
+                    mtu, mtu, true, _dummyTransport);
 
-                FileLog.W("[VPN PLUGIN] TUN СЕТЬ ЗАПУЩЕНА СИСТЕМОЙ!");
+                FileLog.W($"[VPN PLUGIN] TUN СЕТЬ ЗАПУЩЕНА СИСТЕМОЙ! MTU={mtu}, FP='{_config.Fingerprint}'");
                 MarkUp(true);
             }
             catch (Exception ex)
