@@ -144,12 +144,14 @@ namespace VlessVpnTask
         {
             IDirectConn conn;
             byte[] exitIp;
-            if (!cfg.IsShadowsocks && !string.IsNullOrEmpty(cfg.ChainExitHost) && cfg.ChainExitPort > 0 &&
-                VlessConnection.TryParseIpv4Public(cfg.ChainExitHost, out exitIp))
+            if (!cfg.IsShadowsocks && !string.IsNullOrEmpty(cfg.ChainExitHost) && cfg.ChainExitPort > 0)
             {
                 var outer = new VlessConnection(cfg, null);
                 h.Outer = outer;
-                outer.ConfigureDirectIp(exitIp, false, (ushort)cfg.ChainExitPort);
+                if (VlessConnection.TryParseIpv4Public(cfg.ChainExitHost, out exitIp))
+                    outer.ConfigureDirectIp(exitIp, false, (ushort)cfg.ChainExitPort);
+                else
+                    outer.ConfigureDirectDomain(cfg.ChainExitHost, (ushort)cfg.ChainExitPort);
                 if (!await outer.StartAsync()) return false;
                 var innerCfg = cfg.CloneForChainExit();
                 h.Configs.Add(innerCfg);
